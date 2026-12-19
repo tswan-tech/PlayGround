@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Little Orchard</title>
+  <style>
+    :root { --ink:#3f3a2f; --cream:#fffaf0; --green:#5f7d4d; --gold:#f1bd55; --coral:#df795b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; font-family:ui-rounded,"Avenir Next","Segoe UI",sans-serif; color:var(--ink); background:#f5ecd7; }
+    .app { min-height:100vh; display:grid; grid-template-columns: 230px minmax(340px, 590px) 230px; align-items:center; justify-content:center; gap:26px; padding:18px 28px 24px; background:radial-gradient(circle at 50% 20%,#fffaf0 0 15%,transparent 50%), linear-gradient(145deg,#ecf0d7,#f8eed7); }
+    .panel { align-self:stretch; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+    .brand { display:flex; align-items:center; gap:11px; margin-bottom:18px; }
+    .brand-mark { width:52px;height:52px;border-radius:16px;background:#e9d08d;border:3px solid #4d6641;display:grid;place-items:center;font-size:27px;transform:rotate(-3deg);box-shadow:0 5px 0 #b5a56e; }
+    .brand h1 { margin:0;font-family:Georgia,serif;font-size:25px;line-height:.9;letter-spacing:-1px; }
+    .brand span { display:block;font-size:10px;text-transform:uppercase;letter-spacing:2.4px;margin-top:7px;color:#78805f; }
+    .card { background:rgba(255,250,240,.78); border:1px solid rgba(99,91,61,.12); border-radius:18px; box-shadow:0 8px 25px rgba(84,75,48,.07); padding:15px; }
+    .card-label { font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:#8b8167;font-weight:800;margin-bottom:9px; }
+    .stars { display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800; }
+    .star { width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f0c45d;border:2px solid #fff6c9;color:#fff;text-shadow:0 1px #be9131; }
+    .star.muted { background:#ded7c4;border-color:#eee7d5;color:#aaa18a;text-shadow:none; }
+    .progress { height:7px;border-radius:99px;background:#e8dfc8;overflow:hidden;margin-top:11px; }
+    .progress i { display:block;height:100%;width:0%;background:#79a15b;border-radius:99px;transition:.35s; }
+    .quest { display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800; }
+    .quest-icon { width:38px;height:38px;border-radius:12px;background:#f2ca68;display:grid;place-items:center;font-size:21px; }
+    .quest small { display:block;color:#988e76;margin-top:2px;font-weight:700; }
+    .next-item { display:flex;align-items:center;gap:11px; }
+    .preview { width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:31px;background:#fff1bc;box-shadow:inset 0 -5px rgba(178,125,54,.12); }
+    .next-item strong { font-family:Georgia,serif;font-size:16px; }
+    .next-item small { display:block;color:#968b70;margin-top:3px; }
+    .main { width:100%; max-width:590px; height:min(760px,calc(100vh - 36px)); min-height:540px; display:flex; flex-direction:column; }
+    .topbar { height:64px; display:flex;align-items:center;justify-content:space-between; }
+    .level { display:flex;align-items:center;gap:9px; }
+    .level-badge { width:40px;height:40px;border-radius:50%;background:#71895b;color:white;display:grid;place-items:center;border:3px solid #fff;font-weight:900;font-size:14px;box-shadow:0 3px 10px rgba(75,91,60,.18); }
+    .level strong { display:block;font-size:13px; } .level small { color:#92886f;font-size:11px; }
+    .top-actions { display:flex;gap:8px; }
+    button { font:inherit;color:inherit;cursor:pointer; }
+    .icon-btn { width:42px;height:42px;border-radius:50%;border:1px solid #ded6bf;background:rgba(255,252,244,.8);display:grid;place-items:center;font-size:18px;box-shadow:0 4px 12px rgba(80,70,45,.06);transition:.15s; }
+    .icon-btn:hover { transform:translateY(-2px); } .icon-btn:disabled { opacity:.38;cursor:not-allowed; }
+    .board-wrap { flex:1; min-height:0;display:flex;align-items:center;justify-content:center;position:relative; }
+    .board { width:min(100%,530px); aspect-ratio:1; display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:7px;padding:10px;border-radius:28px;background:#b4a985;box-shadow:0 14px 28px rgba(78,70,43,.16), inset 0 2px rgba(255,255,255,.35); }
+    .cell { position:relative;border:0;border-radius:17px;background:#e9dfc2;box-shadow:inset 0 -4px rgba(130,116,77,.08);display:grid;place-items:center;touch-action:none; }
+    .cell:nth-child(odd) { background:#ede5cf; }
+    .piece { width:82%;height:82%;border-radius:50%;display:grid;place-items:center;font-size:clamp(25px,5.2vh,44px);user-select:none;cursor:grab;box-shadow:inset 0 -7px rgba(95,71,35,.12),0 5px 8px rgba(91,75,44,.13);border:2px solid rgba(255,255,255,.55);transition:transform .16s,filter .16s; }
+    .piece:active { cursor:grabbing; }
+    .piece.dragging { opacity:.35;transform:scale(.82); }
+    .piece.pop { animation:pop .28s ease-out; }
+    @keyframes pop { 50% { transform:scale(1.18) rotate(6deg); } }
+    .piece[data-level="1"] { background:#c9df72; } .piece[data-level="2"] { background:#89b99a; }
+    .piece[data-level="3"] { background:#78a9a0; } .piece[data-level="4"] { background:#efbc66; }
+    .piece[data-level="5"] { background:#dc9270; } .piece[data-level="6"] { background:#bd7f91; }
+    .piece[data-level="7"] { background:#9b87b3; } .piece[data-level="8"] { background:#d6b15b; }
+    .piece[data-level="9"] { background:#8b977c; }
+    .dock { height:76px;display:flex;align-items:center;justify-content:center;gap:12px; }
+    .tray { height:68px;width:220px;border-radius:22px;background:#fff9e9;border:1px solid #e4dac0;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 7px 20px rgba(80,70,45,.08); }
+    .tray .piece { width:50px;height:50px;font-size:27px;border:0; }
+    .tray-title { font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#9a906f; }
+    .tray-count { font-size:11px;font-weight:900;color:#697857;text-align:center; }
+    .toast { position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);background:#4b5941;color:white;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:800;opacity:0;transition:.25s;z-index:20;pointer-events:none; }
+    .toast.show { opacity:1;transform:translate(-50%,0); }
+    .shop { margin-top:5px; }
+    .boost { width:100%;border:0;background:#fffaf0;border-radius:13px;padding:9px 10px;margin-top:7px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800; }
+    .boost b { width:28px;height:28px;border-radius:9px;background:#eee4ca;display:grid;place-items:center; }
+    .modal { position:fixed;inset:0;background:rgba(62,58,45,.25);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:30; }
+    .modal.show { display:flex; }.dialog { width:min(340px,calc(100vw - 40px));background:#fffaf0;border-radius:24px;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(55,48,31,.2); }
+    .dialog h2 { font-family:Georgia,serif;margin:5px 0 8px;font-size:28px; }.dialog p { color:#817760;font-size:13px;line-height:1.5; }.dialog button { border:0;border-radius:13px;background:#6f8858;color:white;font-weight:900;padding:12px 18px;margin-top:8px; }
+    @media(max-width:900px){ .app{grid-template-columns:minmax(0,580px) 180px;padding:10px 14px;gap:12px}.panel.left{display:none}.main{height:calc(100vh - 20px)} }
+    @media(max-width:620px){ body{overflow:hidden}.app{display:block;padding:6px 8px}.main{max-width:none;height:calc(100vh - 12px);min-height:0}.topbar{height:52px}.board-wrap{flex:1}.board{width:min(92vw,calc(100vh - 150px));max-width:520px;border-radius:20px;gap:5px;padding:7px}.cell{border-radius:12px}.dock{height:64px}.tray{height:58px;width:190px}.panel.right{display:none}.icon-btn{width:38px;height:38px}.brand-mobile{display:flex!important}.topbar .level small{display:none} }
+    .brand-mobile{display:none}.brand-mobile .brand-mark{width:38px;height:38px;font-size:20px;border-radius:12px}.brand-mobile h1{font-size:18px}.brand-mobile span{display:none}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel left">
+    <div class="brand"><div class="brand-mark">🌱</div><h1>Little<br>Orchard<span>Harvest & Merge</span></h1></div>
+    <div class="card">
+      <div class="card-label">Garden level</div>
+      <div class="stars"><span class="star" id="star1">★</span><span class="star muted" id="star2">★</span><span class="star muted" id="star3">★</span></div>
+      <div class="progress"><i id="levelProgress"></i></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Today’s basket</div>
+      <div class="quest"><div class="quest-icon">🧺</div><div>Make 5 tomatoes<small id="questText">0 / 5 collected</small></div></div>
+      <div class="progress"><i id="questProgress"></i></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="brand brand-mobile"><div class="brand-mark">🌱</div><h1>Little Orchard</h1></div>
+      <div class="level"><div class="level-badge" id="levelBadge">1</div><div><strong id="levelName">The Seed Patch</strong><small id="scoreText">0 harvest points</small></div></div>
+      <div class="top-actions"><button class="icon-btn" id="undoBtn" title="Undo">↶</button><button class="icon-btn" id="shuffleBtn" title="Shuffle">⤨</button><button class="icon-btn" id="resetBtn" title="New garden">↻</button></div>
+    </header>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="dock"><div class="tray"><div><div class="tray-title">Next grow</div><div class="tray-count" id="trayCount">tap a field</div></div><div id="nextPreview" class="piece" data-level="1"></div></div></div>
+  </main>
+  <aside class="panel right">
+    <div class="card"><div class="card-label">Discovered</div><div class="next-item"><div class="preview" id="previewIcon">🌱</div><div><strong id="previewName">Sprout</strong><small id="previewCount">Tap to plant</small></div></div></div>
+    <div class="card shop"><div class="card-label">Garden tools</div><button class="boost" id="sideUndo"><span>Undo move</span><b>↶</b></button><button class="boost" id="sideShuffle"><span>Shuffle board</span><b>⤨</b></button></div>
+  </aside>
+</div>
+<div class="toast" id="toast">Nice merge!</div>
+<div class="modal" id="modal"><div class="dialog"><div style="font-size:46px" id="modalIcon">🧺</div><h2 id="modalTitle">Basket complete!</h2><p id="modalText">You’ve gathered enough tomatoes for today.</p><button id="modalBtn">Keep growing</button></div></div>
+<script>
+const items=[{icon:'🌱',name:'Sprout'},{icon:'🌿',name:'Herb'},{icon:'🍀',name:'Clover'},{icon:'🥕',name:'Carrot'},{icon:'🌽',name:'Corn'},{icon:'🍅',name:'Tomato'},{icon:'🍎',name:'Apple'},{icon:'🍓',name:'Strawberry'},{icon:'🌻',name:'Sunflower'}];
+const boardEl=document.getElementById('board'), nextPreview=document.getElementById('nextPreview');
+let board, history, nextLevel, score, questCount;
+let dragging=null, dragFrom=null, dragGhost=null;
+function newGame(){ board=Array(25).fill(null); for(let i=0;i<5;i++) board[i]=Math.random()<.55?1:2; history=[]; nextLevel=1; score=0; questCount=0; save(); render(); toast('A fresh garden awaits'); }
+function save(){ localStorage.setItem('littleOrchard',JSON.stringify({board,history,score,questCount,nextLevel})); }
+function load(){ try{const s=JSON.parse(localStorage.getItem('littleOrchard'));if(s&&Array.isArray(s.board)&&s.board.length===25){board=s.board;history=s.history||[];score=s.score||0;questCount=s.questCount||0;nextLevel=s.nextLevel||1;return}}catch(e){} newGame(); }
+function render(){ boardEl.innerHTML='';board.forEach((level,i)=>{const c=document.createElement('button');c.className='cell';c.dataset.index=i;c.setAttribute('aria-label',level?items[level-1].name:'Empty field'); if(level){const p=document.createElement('div');p.className='piece';p.dataset.level=level;p.textContent=items[level-1].icon;p.addEventListener('pointerdown',e=>startDrag(e,i));p.addEventListener('click',()=>{if(!dragging) selectLevel(i)});c.appendChild(p);} c.addEventListener('click',()=>placeFromSelection(i)); boardEl.appendChild(c)});
+nextPreview.className='piece';nextPreview.dataset.level=nextLevel;nextPreview.textContent=items[nextLevel-1].icon;updateStats(); }
+let selected=null;
+function placeFromSelection(i){ if(selected!==null){if(board[i]===null) movePiece(selected,i);else if(board[i]===board[selected]) mergePieces(selected,i);else{toast('Try an empty patch or a matching item');}selected=null;dragging=false;} }
+function selectLevel(i){ if(!board[i])return; if(selected===i){selected=null;render();return;} if(selected===null){selected=i;boardEl.querySelectorAll('.piece').forEach(p=>p.style.filter='');boardEl.querySelectorAll('.cell')[i].querySelector('.piece').style.filter='brightness(1.12)';toast('Now tap a patch');} else {if(board[i]===board[selected])mergePieces(selected,i);else if(board[i]===null)movePiece(selected,i);else toast('Matching items only');selected=null;} }
+function startDrag(e,i){ if(!board[i])return;e.prevent();e.stopPropagation();dragFrom=i;dragging=true;const p=e.currentTarget;p.classList.add('dragging');dragGhost=document.createElement('div');dragGhost.className='piece';dragGhost.dataset.level=board[i];dragGhost.textContent=items[board[i]-1].icon;Object.assign(dragGhost.style,{position:'fixed',left:'0',top:'0',width:'64px',height:'64px',fontSize:'36px',zIndex:100,pointerEvents:'none'});document.body.appendChild(dragGhost);moveGhost(e);p.setPointerCapture?.(e.pointerId);p.onpointermove=moveGhost;p.onpointerup=finishDrag;p.onpointercancel=finishDrag; }
+function moveGhost(e){ if(dragGhost){dragGhost.style.transform=`translate(${e.clientX-32}px,${e.clientY-32}px)`;} }
+function finishDrag(e){ if(dragGhost?.remove)dragGhost.remove();dragGhost=null;dragging=false;const el=document.elementFromPoint(e.clientX,e.clientY);const cell=el?.closest('.cell');if(cell){const i=+cell.dataset.index;if(i!==dragFrom){if(board[i]===null)movePiece(dragFrom,i);else if(board[i]===board[dragFrom])mergePieces(dragFrom,i);}};dragFrom=null;render(); }
+function snapshot(){history.push(JSON.stringify({board:[...board],score,questCount,nextLevel}));if(history.length>20)history.shift();}
+function movePiece(from,to){snapshot();board[to]=board[from];board[from]=null;saveAndRender();}
+function mergePieces(a,b){snapshot();const merged=board[a];board[b]=Math.min(merged+1,items.length);board[a]=null;score+=(2**merged)*10;if(merged===5)questCount=Math.min(5,questCount+1);checkQuest();addPiece();saveAndRender(b);}
+function addPiece(){if(board.every(Boolean))return;let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);let i=empty[Math.floor(Math.random()*empty.length)];board[i]=nextLevel;nextLevel=Math.random()<.72?1:2;}
+function saveAndRender(popIndex){save();render();if(popIndex!==undefined){const p=boardEl.querySelectorAll('.cell')[popIndex].querySelector('.piece');if(p){p.classList.add('pop');}}}
+function checkQuest(){if(questCount>=5){questCount=0;score+=250;document.getElementBy['none']=null;openModal();}}
+function updateStats(){const level=Math.min(9,1+Math.floor(score/200));document.getElementById('levelBadge').textContent=level;const names=['The Seed Patch','Sunny Meadow','Greenhouse','Berry Hill','Bloom Valley','Golden Grove','Moon Garden','Dream Orchard','Master Garden'];document.getElementById('levelName').textContent=names[level-1];document.getElementById('scoreText').textContent=score+' harvest points';let q=Math.min(5,questCount);document.getElementById('questText').textContent=q+' / 5 collected';document.getElementById('questProgress').style.width=(q/5*100)+'%';let lp=(score%200)/2;document.getElementById('levelProgress').style.width=Math.min(100,lp)+'%';for(let i=1;i<=3;i++)document.getElementById('star'+i).className='star'+(i<=Math.ceil(level/3)?'':' muted');const found=[...new Set(board.filter(Boolean))].sort((a,b)=>b-a)[0]||1;document.getElementById('previewIcon').textContent=items[found-1].icon;document.getElementById('previewName').textContent=items[found-1].name;document.getElementById('previewCount').textContent=board.filter(v=>v===found).length+' in garden';document.getElementById('undoBtn').disabled=!history.length;document.getElementById('sideUndo').disabled=!history.length;}
+function undo(){const s=history.pop();if(!s)return;const state=JSON.parse(s);board=state.board;score=state.score;questCount=state.questCount;nextLevel=state.nextLevel;saveAndRender();toast('Move undone');}
+function shuffle(){const filled=board.filter(Boolean);for(let i=filled.length-1;i>0;i--){let j=Math.floor(Math.random()*i);[filled[i],filled[j]]=[filled[j],filled[i]]}let k=0;board=board.map(v=>v?filled[k++]:null);saveAndRender();toast('Garden shuffled');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1400);}
+function openModal(){document.getElementById('modal').classList.add('show');}document.getElementById('modalBtn').onclick=()=>document.getElementById('modal').classList.remove('show');
+document.getElementById('undoBtn').onclick=undo;document.getElementById('sideUndo').onclick=undo;document.getElementById('shuffleBtn').onclick=shuffle;document.getElementById('sideShuffle').onclick=shuffle;document.getElementById('resetBtn').onclick=()=>{if(confirm('Start a fresh garden?'))newGame();};
+boardEl.addEventListener('contextmenu',e=>e.preventDefault());load();
+</script>
+</body>
+</html>
